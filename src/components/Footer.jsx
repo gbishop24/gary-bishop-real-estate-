@@ -4,11 +4,13 @@ export default function Footer() {
       <div className="container">
         <div className="footer-grid">
           <div className="footer-stack">
-            <a href="tel:3869169896">Cell: 386-916-9896</a>
-            <a href="mailto:GBishop24@icloud.com">GBishop24@icloud.com</a>
             <div className="footer-brand">Coldwell Banker Ben Bates, Inc., REALTORS®</div>
-            <div>3400 Crill Ave, Suite 1, Palatka, FL 32177</div>
-            <div>Office: 386-328-6716</div>
+            <div className="footer-contacts">
+              <a href="tel:3869169896">Cell: 386-916-9896</a>
+              <a href="mailto:GBishop24@icloud.com">GBishop24@icloud.com</a>
+              <div>3400 Crill Ave, Suite 1, Palatka, FL 32177</div>
+              <div>Office: 386-328-6716</div>
+            </div>
           </div>
 
           <div className="footer-marks">
