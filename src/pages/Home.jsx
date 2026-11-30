@@ -35,9 +35,12 @@ export default function Home() {
               <a className="btn btn-light" href="#home-value">
                 Get My Free Home Value
               </a>
-              <a className="btn btn-ghost" href="tel:3869169896">
-                Call 386-916-9896
-              </a>
+              <div className="hero-call">
+                <a className="btn btn-ghost" href="tel:3869169896">
+                  Call 386-916-9896
+                </a>
+                <p className="hero-call__firm">Coldwell Banker Ben Bates, Inc., REALTORS®</p>
+              </div>
             </div>
           </div>
         </div>
