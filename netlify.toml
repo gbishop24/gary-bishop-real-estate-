@@ -13,7 +13,7 @@
   status = 200
   force = true
 
-# SPA fallback so /buyers and deep links serve index.html
+# SPA fallback so /buyers, /market-stats, and other deep links serve index.html
 [[redirects]]
   from = "/*"
   to = "/index.html"
