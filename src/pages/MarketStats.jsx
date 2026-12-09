@@ -327,7 +327,7 @@ export default function MarketStats() {
           <p className="stats-hero__eyebrow">Putnam County · Local housing market</p>
           <h1>Market Stats</h1>
           <p className="stats-period">{periodLabel}</p>
-          <p className="stats-updates">These figures update monthly.</p>
+          <p className="stats-updates">{marketStats.updateNote}</p>
           {types.length > 0 ? (
             <TypePicker types={types} selectedId={selectedId} onChange={chooseType} />
           ) : null}

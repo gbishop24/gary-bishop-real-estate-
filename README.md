@@ -24,7 +24,7 @@ The Market Stats page lives at `/market-stats`. Every number on it comes from on
 
 `src/data/marketStats.js`
 
-Edit that file once a month, after the Northeast Florida Association of REALTORS Market Review is updated (usually by the 11th). The comment at the top of the file lists each field.
+Edit that file once a month. The page tells visitors: “Updated around the 10th of each month with the previous month’s data.” That line is `updateNote`, and it is the same for every property type. The comment at the top of the file lists each field.
 
 Set `isExampleData` to `false` when the numbers are real. While it is `true`, the page shows a PREVIEW - EXAMPLE DATA banner. The banner is not rendered when the flag is `false`.
 

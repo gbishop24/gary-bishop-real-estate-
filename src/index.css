@@ -817,8 +817,10 @@ p {
 }
 
 .stats-updates {
+  max-width: 36rem;
   margin: 0 0 0.95rem;
-  color: rgba(255, 255, 255, 0.88);
+  color: rgba(255, 255, 255, 0.92);
+  line-height: 1.45;
 }
 
 .stats-property-type--hero {

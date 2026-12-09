@@ -1,9 +1,10 @@
 /**
  * Putnam County market statistics — the only file to edit each month.
  *
- * The Northeast Florida Association of REALTORS Market Review is usually
- * updated by the 11th. Replace the sample numbers below with that month's
- * figures, then set `isExampleData` to false.
+ * The public page says the figures are updated around the 10th of each month
+ * with the previous month's data. That sentence is `updateNote`. It is shared
+ * by every property type. Replace the sample numbers after that release,
+ * then set `isExampleData` to false.
  *
  * While `isExampleData` is true, the Market Stats page shows a
  * PREVIEW - EXAMPLE DATA banner. The banner is not rendered when the flag
@@ -32,6 +33,7 @@
  * Period (shared by every type)
  * - month, year: shown as "November 2026 data"
  * - priorMonth, priorYear: the comparison month beside price and inventory
+ * - updateNote: the timing line under that date. Same words for every property type.
  *
  * Each area
  * - id: lowercase slug for the in-page link (for example "east-palatka")
@@ -70,6 +72,9 @@ const marketStats = {
     priorMonth: "October",
     priorYear: 2026,
   },
+
+  // Shown under the data month for every property type.
+  updateNote: "Updated around the 10th of each month with the previous month’s data.",
 
   propertyTypes: [
     {
