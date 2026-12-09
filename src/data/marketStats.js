@@ -20,6 +20,12 @@
  * have `summary: true` (the county-wide block). Summary areas are not drawn
  * on the median-price chart.
  *
+ * propertyType
+ * - "residential" is the default and the only type this page describes.
+ *   The page prints: Residential (single-family homes, townhomes and condos)
+ *   only; vacant land not included.
+ *   Leave this as "residential". These figures do not include vacant land.
+ *
  * Period
  * - month, year: the month these figures describe. Shown as "November 2026 data".
  * - priorMonth, priorYear: the comparison month shown beside price and inventory.
@@ -52,6 +58,9 @@
 const marketStats = {
   // SAMPLE NUMBERS. Set to false after pasting a real Market Review.
   isExampleData: true,
+
+  // Residential sales only. Vacant land is not part of these figures.
+  propertyType: "residential",
 
   period: {
     month: "November",

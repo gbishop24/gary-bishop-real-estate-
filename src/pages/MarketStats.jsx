@@ -3,6 +3,15 @@ import marketStats from "../data/marketStats.js";
 
 const SOURCE = "Source: Northeast Florida Association of REALTORS";
 
+const PROPERTY_TYPE_LABELS = {
+  residential:
+    "Residential (single-family homes, townhomes and condos) only; vacant land not included.",
+};
+
+function propertyTypeLabel(propertyType = "residential") {
+  return PROPERTY_TYPE_LABELS[propertyType] ?? PROPERTY_TYPE_LABELS.residential;
+}
+
 const money = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
@@ -77,8 +86,13 @@ function affordabilityNote(value) {
   return "Median income exactly covers the median home";
 }
 
-function SourceNote() {
-  return <p className="stats-source">{SOURCE}</p>;
+function SourceNote({ propertyLabel }) {
+  return (
+    <p className="stats-source">
+      {SOURCE}
+      <span className="stats-property-type">{propertyLabel}</span>
+    </p>
+  );
 }
 
 function ChangeChip({ change }) {
@@ -225,6 +239,7 @@ function PriceChart({ areas }) {
 
 export default function MarketStats() {
   const { period, isExampleData } = marketStats;
+  const propertyLabel = propertyTypeLabel(marketStats.propertyType);
   const visible = shownAreas(marketStats.areas);
   const county = visible.find((area) => area.summary) ?? null;
   const towns = visible.filter((area) => !area.summary);
@@ -254,9 +269,11 @@ export default function MarketStats() {
           <h1>Market Stats</h1>
           <p className="stats-period">{periodLabel}</p>
           <p className="stats-updates">These figures update monthly.</p>
+          <p className="stats-property-type stats-property-type--hero">{propertyLabel}</p>
           <p className="stats-lede">
-            Median prices, sales, and inventory for Palatka and the rest of Putnam County,
-            with a plain-language read on affordability and how long homes are taking to sell.
+            Median prices, sales, and inventory for single-family homes, townhomes, and condos
+            in Palatka and the rest of Putnam County, with a plain-language read on affordability
+            and how long these homes are taking to sell.
           </p>
         </div>
       </header>
@@ -272,7 +289,7 @@ export default function MarketStats() {
               </p>
             </div>
             <MetricTiles metrics={county.metrics} priorLabel={priorLabel} emphasizePrice />
-            <SourceNote />
+            <SourceNote propertyLabel={propertyLabel} />
           </div>
         </section>
       ) : null}
@@ -303,7 +320,7 @@ export default function MarketStats() {
               <h3>Months supply</h3>
               <p>
                 Months supply is how long it would take to sell every home currently listed if
-                no new listings came on the market. About 5 to 6 months is a balanced market.
+                no new homes came on the market. About 5 to 6 months is a balanced market.
                 Higher than that favors buyers, because there is more to choose from. Lower than
                 that favors sellers, because buyers are competing for fewer homes.
               </p>
@@ -323,7 +340,7 @@ export default function MarketStats() {
               </p>
             </div>
             <PriceChart areas={towns} />
-            <SourceNote />
+            <SourceNote propertyLabel={propertyLabel} />
           </div>
         </section>
       ) : null}
@@ -350,7 +367,7 @@ export default function MarketStats() {
                 <article key={area.id} className="area-block" id={area.id}>
                   <h3>{area.name}</h3>
                   <MetricTiles metrics={area.metrics} priorLabel={priorLabel} />
-                  <SourceNote />
+                  <SourceNote propertyLabel={propertyLabel} />
                 </article>
               ))}
             </div>
@@ -371,8 +388,8 @@ export default function MarketStats() {
           <div className="section-head center">
             <h2 id="sell-heading">Selling a home in Putnam County?</h2>
             <p>
-              These figures describe the market around you. For a free home value estimate on
-              your property, tell Gary a little about the home.
+              These figures describe the residential market around you. For a free home value
+              estimate on your home, tell Gary a little about it.
             </p>
           </div>
           <div className="stats-cta">

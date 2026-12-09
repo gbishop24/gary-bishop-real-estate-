@@ -30,4 +30,6 @@ Set `isExampleData` to `false` when the numbers are real. While it is `true`, th
 
 Hide an area that has no data by setting `visible` to `false`, setting `metrics` to `null`, or deleting that area from the `areas` array.
 
+`propertyType` defaults to `residential`. The page uses that field for the scope line: single-family homes, townhomes, and condos. Vacant land is not included.
+
 Each data section on the page cites: Source: Northeast Florida Association of REALTORS
