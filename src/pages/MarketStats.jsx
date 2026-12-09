@@ -1,16 +1,8 @@
 import { useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import marketStats from "../data/marketStats.js";
 
 const SOURCE = "Source: Northeast Florida Association of REALTORS";
-
-const PROPERTY_TYPE_LABELS = {
-  residential:
-    "Residential (single-family homes, townhomes and condos) only; vacant land not included.",
-};
-
-function propertyTypeLabel(propertyType = "residential") {
-  return PROPERTY_TYPE_LABELS[propertyType] ?? PROPERTY_TYPE_LABELS.residential;
-}
 
 const money = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -40,7 +32,19 @@ function hasNumbers(metrics) {
 }
 
 function shownAreas(areas) {
-  return areas.filter((area) => area.visible !== false && hasNumbers(area.metrics));
+  return (areas ?? []).filter((area) => area.visible !== false && hasNumbers(area.metrics));
+}
+
+function shownTypes(stats) {
+  return (stats.propertyTypes ?? []).filter(
+    (type) => type.visible !== false && shownAreas(type.areas).length > 0,
+  );
+}
+
+function scopeLabel(type) {
+  if (!type) return "";
+  if (type.scope) return type.scope;
+  return `${type.name} only; vacant land not included.`;
 }
 
 function formatChange(current, prior) {
@@ -92,6 +96,46 @@ function SourceNote({ propertyLabel }) {
       {SOURCE}
       <span className="stats-property-type">{propertyLabel}</span>
     </p>
+  );
+}
+
+function TypePicker({ types, selectedId, onChange }) {
+  return (
+    <>
+      <fieldset className="type-switch">
+        <legend>Property type</legend>
+        <div className="type-switch__options" role="presentation">
+          {types.map((type) => (
+            <div className="type-switch__option" key={type.id}>
+              <input
+                className="sr-only"
+                type="radio"
+                name="property-type"
+                id={`property-type-${type.id}`}
+                value={type.id}
+                checked={selectedId === type.id}
+                onChange={() => onChange(type.id)}
+              />
+              <label htmlFor={`property-type-${type.id}`}>{type.name}</label>
+            </div>
+          ))}
+        </div>
+      </fieldset>
+      <div className="type-select-wrap">
+        <label htmlFor="property-type-select">Property type</label>
+        <select
+          id="property-type-select"
+          value={selectedId ?? ""}
+          onChange={(event) => onChange(event.target.value)}
+        >
+          {types.map((type) => (
+            <option key={type.id} value={type.id}>
+              {type.name}
+            </option>
+          ))}
+        </select>
+      </div>
+    </>
   );
 }
 
@@ -239,12 +283,27 @@ function PriceChart({ areas }) {
 
 export default function MarketStats() {
   const { period, isExampleData } = marketStats;
-  const propertyLabel = propertyTypeLabel(marketStats.propertyType);
-  const visible = shownAreas(marketStats.areas);
+  const types = shownTypes(marketStats);
+  const fallbackId = types.some((type) => type.id === marketStats.defaultType)
+    ? marketStats.defaultType
+    : types[0]?.id;
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requested = searchParams.get("type");
+  const selectedId = types.some((type) => type.id === requested) ? requested : fallbackId;
+  const selected = types.find((type) => type.id === selectedId) ?? null;
+  const propertyLabel = scopeLabel(selected);
+  const visible = shownAreas(selected?.areas);
   const county = visible.find((area) => area.summary) ?? null;
   const towns = visible.filter((area) => !area.summary);
   const priorLabel = `${period.priorMonth} ${period.priorYear}`;
   const periodLabel = `${period.month} ${period.year} data`;
+
+  function chooseType(id) {
+    if (!types.some((type) => type.id === id)) return;
+    const next = new URLSearchParams(searchParams);
+    next.set("type", id);
+    setSearchParams(next);
+  }
 
   useEffect(() => {
     const previous = document.title;
@@ -269,11 +328,17 @@ export default function MarketStats() {
           <h1>Market Stats</h1>
           <p className="stats-period">{periodLabel}</p>
           <p className="stats-updates">These figures update monthly.</p>
-          <p className="stats-property-type stats-property-type--hero">{propertyLabel}</p>
+          {types.length > 0 ? (
+            <TypePicker types={types} selectedId={selectedId} onChange={chooseType} />
+          ) : null}
+          {propertyLabel ? (
+            <p className="stats-property-type stats-property-type--hero" aria-live="polite">
+              {propertyLabel}
+            </p>
+          ) : null}
           <p className="stats-lede">
-            Median prices, sales, and inventory for single-family homes, townhomes, and condos
-            in Palatka and the rest of Putnam County, with a plain-language read on affordability
-            and how long these homes are taking to sell.
+            Median prices, sales, and inventory for Palatka and the rest of Putnam County.
+            Choose a property type to see that set of homes.
           </p>
         </div>
       </header>
@@ -284,8 +349,9 @@ export default function MarketStats() {
             <div className="section-head">
               <h2 id="county-heading">{county.name} at a glance</h2>
               <p>
-                {period.month} {period.year} compared with {priorLabel}. County-wide figures
-                cover every community, including areas that do not have their own breakout below.
+                {period.month} {period.year} compared with {priorLabel}. County-wide{" "}
+                {selected.name.toLowerCase()} figures cover every community, including areas
+                that do not have their own breakout below.
               </p>
             </div>
             <MetricTiles metrics={county.metrics} priorLabel={priorLabel} emphasizePrice />
@@ -352,7 +418,7 @@ export default function MarketStats() {
               <h2 id="areas-heading">By area</h2>
               <p>
                 {period.month} {period.year} compared with {priorLabel}. A community is listed
-                here only when figures were published for it.
+                here only when figures for {selected.name.toLowerCase()} were published.
               </p>
             </div>
             <nav className="stats-jump" aria-label="Areas">
@@ -388,8 +454,8 @@ export default function MarketStats() {
           <div className="section-head center">
             <h2 id="sell-heading">Selling a home in Putnam County?</h2>
             <p>
-              These figures describe the residential market around you. For a free home value
-              estimate on your home, tell Gary a little about it.
+              These figures describe the property type selected above. Vacant land is not
+              included. For a free home value estimate on your home, tell Gary a little about it.
             </p>
           </div>
           <div className="stats-cta">

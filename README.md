@@ -28,8 +28,10 @@ Edit that file once a month, after the Northeast Florida Association of REALTORS
 
 Set `isExampleData` to `false` when the numbers are real. While it is `true`, the page shows a PREVIEW - EXAMPLE DATA banner. The banner is not rendered when the flag is `false`.
 
-Hide an area that has no data by setting `visible` to `false`, setting `metrics` to `null`, or deleting that area from the `areas` array.
+The page has one selector. Each property type in `propertyTypes` is its own full set of county and area numbers. `defaultType` is `single-family`. The address can also name a type, for example `/market-stats?type=manufactured`.
 
-`propertyType` defaults to `residential`. The page uses that field for the scope line: single-family homes, townhomes, and condos. Vacant land is not included.
+Hide a type NEFAR does not break out by setting that type's `visible` to `false`. Hide an area inside a type by setting the area's `visible` to `false`, setting `metrics` to `null`, or deleting that area.
+
+Each type has a `scope` sentence. The page prints it near the top and under every source line. Vacant land is not included in any type.
 
 Each data section on the page cites: Source: Northeast Florida Association of REALTORS

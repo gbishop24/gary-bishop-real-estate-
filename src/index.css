@@ -822,13 +822,96 @@ p {
 }
 
 .stats-property-type--hero {
-  max-width: 38rem;
+  max-width: 40rem;
   margin: 0 0 0.9rem;
   font-family: var(--font-display);
   font-size: 1rem;
   font-weight: 500;
   line-height: 1.45;
   color: #fff;
+}
+
+.type-switch {
+  border: 0;
+  margin: 1rem 0 0.85rem;
+  padding: 0;
+  min-width: 0;
+}
+
+.type-switch legend {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
+  padding: 0;
+  margin-bottom: 0.5rem;
+}
+
+.type-switch__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.type-switch label {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: var(--radius);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.92rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.type-switch input:checked + label {
+  background: #fff;
+  color: var(--navy);
+  border-color: #fff;
+}
+
+.type-switch__option:has(input:focus-visible) label {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.type-select-wrap {
+  display: none;
+  margin: 1rem 0 0.85rem;
+  max-width: 28rem;
+}
+
+.type-select-wrap label {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.type-select-wrap select {
+  width: 100%;
+  margin-top: 0.4rem;
+  background: #fff;
+  color: var(--ink);
+  border: 0;
+  border-radius: var(--radius);
+  padding: 0.72rem 0.8rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.type-select-wrap select:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
 }
 
 .stats-lede {
@@ -1148,6 +1231,16 @@ p {
   .stat-tile--feature,
   .stat-tile:last-child {
     grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .type-switch {
+    display: none;
+  }
+
+  .type-select-wrap {
+    display: block;
   }
 }
 
