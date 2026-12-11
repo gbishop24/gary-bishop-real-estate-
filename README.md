@@ -28,10 +28,10 @@ Edit that file once a month. The page tells visitors: “Updated around the 10th
 
 Set `isExampleData` to `false` when the numbers are real. While it is `true`, the page shows a PREVIEW - EXAMPLE DATA banner. The banner is not rendered when the flag is `false`.
 
-The page has one selector. Each property type in `propertyTypes` is its own full set of county and area numbers. `defaultType` is `single-family`. The address can also name a type, for example `/market-stats?type=manufactured`.
+The selector lists each visible entry in `propertyTypes`. `defaultType` is `single-family`. The address can name a type, for example `/market-stats?type=manufactured`. Single-family has a `county` block and an `areas` table. Manufactured and mobile homes share one selector choice and are stored as `groups`, with no area table.
 
-Hide a type NEFAR does not break out by setting that type's `visible` to `false`. Hide an area inside a type by setting the area's `visible` to `false`, setting `metrics` to `null`, or deleting that area.
+Set `isExampleData` to `false` for published numbers. While it is `true`, the page shows a PREVIEW - EXAMPLE DATA banner.
 
-Each type has a `scope` sentence. The page prints it near the top and under every source line. Vacant land is not included in any type.
+Each type has a `scope` sentence. The page prints it near the top and under every source line. Vacant land is not included.
 
 Each data section on the page cites: Source: Northeast Florida Association of REALTORS

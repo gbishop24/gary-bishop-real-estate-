@@ -12,33 +12,18 @@ const money = new Intl.NumberFormat("en-US", {
 
 const counts = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
-function hasNumbers(metrics) {
-  if (!metrics) return false;
-  const values = [
-    metrics.medianSalesPrice?.current,
-    metrics.medianSalesPrice?.prior,
-    metrics.closedSales,
-    metrics.medianDaysOnMarket,
-    metrics.percentOfListPriceReceived,
-    metrics.medianPricePerSqFt,
-    metrics.pendingSales,
-    metrics.newListings,
-    metrics.activeInventory?.current,
-    metrics.activeInventory?.prior,
-    metrics.monthsSupply,
-    metrics.housingAffordabilityIndex,
-  ];
-  return values.some((value) => typeof value === "number");
-}
-
-function shownAreas(areas) {
-  return (areas ?? []).filter((area) => area.visible !== false && hasNumbers(area.metrics));
+function metricParts(metric) {
+  if (typeof metric === "number") return { current: metric };
+  return metric ?? {};
 }
 
 function shownTypes(stats) {
-  return (stats.propertyTypes ?? []).filter(
-    (type) => type.visible !== false && shownAreas(type.areas).length > 0,
-  );
+  return (stats.propertyTypes ?? []).filter((type) => {
+    if (type.visible === false) return false;
+    if (type.county?.metrics) return true;
+    if ((type.groups ?? []).some((group) => group.visible !== false && group.metrics)) return true;
+    return (type.areas ?? []).length > 0;
+  });
 }
 
 function scopeLabel(type) {
@@ -47,9 +32,8 @@ function scopeLabel(type) {
   return `${type.name} only; vacant land not included.`;
 }
 
-function formatChange(current, prior) {
-  if (typeof current !== "number" || typeof prior !== "number" || prior === 0) return null;
-  const pct = ((current - prior) / prior) * 100;
+function formatSigned(pct) {
+  if (typeof pct !== "number") return null;
   const direction = pct > 0 ? "up" : pct < 0 ? "down" : "flat";
   const text = `${pct > 0 ? "+" : ""}${pct.toFixed(1)}%`;
   return { direction, text };
@@ -72,8 +56,7 @@ function formatOneDecimal(value) {
 }
 
 function formatIndex(value) {
-  if (typeof value !== "number") return "—";
-  return Number.isInteger(value) ? String(value) : value.toFixed(1);
+  return typeof value === "number" ? value.toFixed(1) : "—";
 }
 
 function supplyNote(value) {
@@ -151,110 +134,163 @@ function ChangeChip({ change }) {
   );
 }
 
-function ComparedValue({ current, prior, priorLabel, format, showChange }) {
-  const change = showChange ? formatChange(current, prior) : null;
+function CountyTile({ label, metric, format, emphasize, priorLabel, yearLabel, note }) {
+  const parts = metricParts(metric);
+  const monthChange = formatSigned(parts.monthOverMonth);
+  const yearChange = formatSigned(parts.yearOverYear);
+
   return (
-    <>
-      <div className="stat-now-row">
-        <span className="stat-tile__value">{format(current)}</span>
-        <ChangeChip change={change} />
-      </div>
-      <p className="stat-prior">
-        {priorLabel}: {format(prior)}
-      </p>
-    </>
+    <div className={`stat-tile${emphasize ? " stat-tile--price stat-tile--feature" : ""}`}>
+      <dt className="stat-tile__label">{label}</dt>
+      <dd>
+        <span className="stat-tile__value">{format(parts.current)}</span>
+        {typeof parts.prior === "number" ? (
+          <p className="stat-prior">
+            {priorLabel}: {format(parts.prior)}
+            {monthChange ? (
+              <>
+                {" "}
+                <ChangeChip change={monthChange} />
+                <span className="sr-only"> versus {priorLabel}</span>
+              </>
+            ) : null}
+          </p>
+        ) : null}
+        {yearChange ? (
+          <p className="stat-prior">
+            vs {yearLabel}: <ChangeChip change={yearChange} />
+          </p>
+        ) : null}
+        {note ? <p className="stat-note">{note}</p> : null}
+      </dd>
+    </div>
   );
 }
 
-function MetricTiles({ metrics, priorLabel, emphasizePrice }) {
-  const price = metrics.medianSalesPrice ?? {};
-  const inventory = metrics.activeInventory ?? {};
-  const supply = supplyNote(metrics.monthsSupply);
-  const affordability = affordabilityNote(metrics.housingAffordabilityIndex);
+function MetricTiles({ metrics, priorLabel, yearLabel, emphasizePrice }) {
+  const supply = supplyNote(metricParts(metrics.monthsSupply).current);
+  const affordability = affordabilityNote(metricParts(metrics.housingAffordabilityIndex).current);
+  const fields = [
+    ["Median sales price", metrics.medianSalesPrice, formatMoney, emphasizePrice],
+    ["Closed sales", metrics.closedSales, formatCount, false],
+    ["Median days on market", metrics.medianDaysOnMarket, formatCount, false],
+    ["% of list price received", metrics.percentOfListPriceReceived, formatPercent, false],
+    ["Median price per sq ft", metrics.medianPricePerSqFt, formatMoney, false],
+    ["Pending sales", metrics.pendingSales, formatCount, false],
+    ["New listings", metrics.newListings, formatCount, false],
+    ["Active inventory", metrics.activeInventory, formatCount, false],
+    ["Months supply", metrics.monthsSupply, formatOneDecimal, false, supply],
+    ["Housing Affordability Index", metrics.housingAffordabilityIndex, formatIndex, false, affordability],
+  ];
 
   return (
     <dl className="stat-grid">
-      <div className={`stat-tile stat-tile--price${emphasizePrice ? " stat-tile--feature" : ""}`}>
-        <dt className="stat-tile__label">Median sales price</dt>
-        <dd>
-          <ComparedValue
-            current={price.current}
-            prior={price.prior}
-            priorLabel={priorLabel}
-            format={formatMoney}
-            showChange
-          />
-        </dd>
-      </div>
-
-      <div className="stat-tile">
-        <dt className="stat-tile__label">Closed sales</dt>
-        <dd className="stat-tile__value">{formatCount(metrics.closedSales)}</dd>
-      </div>
-
-      <div className="stat-tile">
-        <dt className="stat-tile__label">Median days on market</dt>
-        <dd className="stat-tile__value">{formatCount(metrics.medianDaysOnMarket)}</dd>
-      </div>
-
-      <div className="stat-tile">
-        <dt className="stat-tile__label">% of list price received</dt>
-        <dd className="stat-tile__value">{formatPercent(metrics.percentOfListPriceReceived)}</dd>
-      </div>
-
-      <div className="stat-tile">
-        <dt className="stat-tile__label">Median price per sq ft</dt>
-        <dd className="stat-tile__value">{formatMoney(metrics.medianPricePerSqFt)}</dd>
-      </div>
-
-      <div className="stat-tile">
-        <dt className="stat-tile__label">Pending sales</dt>
-        <dd className="stat-tile__value">{formatCount(metrics.pendingSales)}</dd>
-      </div>
-
-      <div className="stat-tile">
-        <dt className="stat-tile__label">New listings</dt>
-        <dd className="stat-tile__value">{formatCount(metrics.newListings)}</dd>
-      </div>
-
-      <div className="stat-tile">
-        <dt className="stat-tile__label">Active inventory</dt>
-        <dd>
-          <ComparedValue
-            current={inventory.current}
-            prior={inventory.prior}
-            priorLabel={priorLabel}
-            format={formatCount}
-            showChange
-          />
-        </dd>
-      </div>
-
-      <div className="stat-tile">
-        <dt className="stat-tile__label">Months supply</dt>
-        <dd>
-          <span className="stat-tile__value">{formatOneDecimal(metrics.monthsSupply)}</span>
-          {supply ? <p className="stat-note">{supply}</p> : null}
-        </dd>
-      </div>
-
-      <div className="stat-tile">
-        <dt className="stat-tile__label">Housing Affordability Index</dt>
-        <dd>
-          <span className="stat-tile__value">{formatIndex(metrics.housingAffordabilityIndex)}</span>
-          {affordability ? <p className="stat-note">{affordability}</p> : null}
-        </dd>
-      </div>
+      {fields.map(([label, metric, format, emphasize, note]) => (
+        <CountyTile
+          key={label}
+          label={label}
+          metric={metric}
+          format={format}
+          emphasize={emphasize}
+          priorLabel={priorLabel}
+          yearLabel={yearLabel}
+          note={note}
+        />
+      ))}
     </dl>
+  );
+}
+
+function noSales(area) {
+  return area.closedSales === 0 || area.medianSalesPrice == null;
+}
+
+function areaMoney(area) {
+  return noSales(area) ? "No sales" : formatMoney(area.medianSalesPrice);
+}
+
+function areaMonths(area) {
+  return noSales(area) ? "—" : formatOneDecimal(area.monthsSupply);
+}
+
+function areaPlain(value, format) {
+  return typeof value === "number" ? format(value) : "—";
+}
+
+const AREA_COLUMNS = [
+  ["Median price", (area) => areaMoney(area)],
+  ["Closed", (area) => formatCount(area.closedSales)],
+  ["Median DOM", (area) => areaPlain(area.medianDaysOnMarket, formatCount)],
+  ["% of list", (area) => areaPlain(area.percentOfListPriceReceived, formatPercent)],
+  ["$/sq ft", (area) => areaPlain(area.medianPricePerSqFt, formatMoney)],
+  ["Pending", (area) => formatCount(area.pendingSales)],
+  ["New listings", (area) => formatCount(area.newListings)],
+  ["Active", (area) => formatCount(area.activeInventory)],
+  ["Months supply", (area) => areaMonths(area)],
+];
+
+function AreaTable({ areas }) {
+  return (
+    <div className="area-table-wrap">
+      <table className="area-table">
+        <caption className="sr-only">Single-family homes by area</caption>
+        <thead>
+          <tr>
+            <th scope="col">Area</th>
+            {AREA_COLUMNS.map(([label]) => (
+              <th key={label} scope="col">
+                {label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {areas.map((area) => (
+            <tr key={area.code} id={`area-${area.code}`}>
+              <th scope="row">
+                <span className="area-code">{area.code}</span>
+                {area.name}
+              </th>
+              {AREA_COLUMNS.map(([label, format]) => (
+                <td key={label}>{format(area)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function AreaCards({ areas }) {
+  return (
+    <div className="area-list">
+      {areas.map((area) => (
+        <article className="area-block" key={area.code} id={`area-card-${area.code}`}>
+          <h3>
+            <span className="area-code">{area.code}</span>
+            {area.name}
+          </h3>
+          <dl className="area-card-grid">
+            {AREA_COLUMNS.map(([label, format]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{format(area)}</dd>
+              </div>
+            ))}
+          </dl>
+        </article>
+      ))}
+    </div>
   );
 }
 
 function PriceChart({ areas }) {
   const rows = areas
     .map((area) => ({
-      id: area.id,
+      id: area.code,
       name: area.name,
-      price: area.metrics?.medianSalesPrice?.current,
+      price: area.medianSalesPrice,
     }))
     .filter((row) => typeof row.price === "number")
     .sort((a, b) => b.price - a.price || a.name.localeCompare(b.name));
@@ -292,10 +328,11 @@ export default function MarketStats() {
   const selectedId = types.some((type) => type.id === requested) ? requested : fallbackId;
   const selected = types.find((type) => type.id === selectedId) ?? null;
   const propertyLabel = scopeLabel(selected);
-  const visible = shownAreas(selected?.areas);
-  const county = visible.find((area) => area.summary) ?? null;
-  const towns = visible.filter((area) => !area.summary);
+  const groups = (selected?.groups ?? []).filter((group) => group.visible !== false && group.metrics);
+  const county = selected?.county ?? null;
+  const areas = selected?.areas ?? [];
   const priorLabel = `${period.priorMonth} ${period.priorYear}`;
+  const yearLabel = `${period.yearAgoMonth} ${period.yearAgoYear}`;
   const periodLabel = `${period.month} ${period.year} data`;
 
   function chooseType(id) {
@@ -349,13 +386,46 @@ export default function MarketStats() {
             <div className="section-head">
               <h2 id="county-heading">{county.name} at a glance</h2>
               <p>
-                {period.month} {period.year} compared with {priorLabel}. County-wide{" "}
-                {selected.name.toLowerCase()} figures cover every community, including areas
-                that do not have their own breakout below.
+                {period.month} {period.year} compared with {priorLabel}, and with {yearLabel}.
+                Countywide {selected.name.toLowerCase()}.
               </p>
             </div>
-            <MetricTiles metrics={county.metrics} priorLabel={priorLabel} emphasizePrice />
+            <MetricTiles
+              metrics={county.metrics}
+              priorLabel={priorLabel}
+              yearLabel={yearLabel}
+              emphasizePrice
+            />
             <SourceNote propertyLabel={propertyLabel} />
+          </div>
+        </section>
+      ) : null}
+
+      {groups.length > 0 ? (
+        <section className="section stats-section" aria-labelledby="groups-heading">
+          <div className="container">
+            <div className="section-head">
+              <h2 id="groups-heading">Putnam County at a glance</h2>
+              <p>
+                {period.month} {period.year} compared with {priorLabel}, and with {yearLabel} where
+                that comparison was published. Manufactured homes and mobile homes are reported
+                separately.
+              </p>
+            </div>
+            <div className="type-columns">
+              {groups.map((group) => (
+                <article className="type-column" key={group.id}>
+                  <h3>{group.name}</h3>
+                  <MetricTiles
+                    metrics={group.metrics}
+                    priorLabel={priorLabel}
+                    yearLabel={yearLabel}
+                    emphasizePrice
+                  />
+                  <SourceNote propertyLabel={propertyLabel} />
+                </article>
+              ))}
+            </div>
           </div>
         </section>
       ) : null}
@@ -395,53 +465,54 @@ export default function MarketStats() {
         </div>
       </section>
 
-      {towns.length > 0 ? (
+      {areas.length > 0 ? (
         <section className="section stats-section" aria-labelledby="chart-heading">
           <div className="container">
             <div className="section-head">
               <h2 id="chart-heading">Median sales price by area</h2>
               <p>
-                {periodLabel}. Bar length is this month’s median sales price. Longer means a
-                higher median, not more homes sold.
+                {periodLabel}. Single-family homes. Bar length is this month’s median sales price
+                where there was a sale. Longer means a higher median, not more homes sold.
               </p>
             </div>
-            <PriceChart areas={towns} />
+            <PriceChart areas={areas} />
             <SourceNote propertyLabel={propertyLabel} />
           </div>
         </section>
       ) : null}
 
-      {towns.length > 0 ? (
+      {areas.length > 0 ? (
         <section className="section stats-section stats-areas" aria-labelledby="areas-heading">
           <div className="container">
             <div className="section-head">
               <h2 id="areas-heading">By area</h2>
               <p>
-                {period.month} {period.year} compared with {priorLabel}. A community is listed
-                here only when figures for {selected.name.toLowerCase()} were published.
+                {periodLabel}. Single-family homes, using the market report’s areas with everyday
+                names. Areas with only a few sales can swing a lot month to month.
               </p>
             </div>
-            <nav className="stats-jump" aria-label="Areas">
-              {towns.map((area) => (
-                <a key={area.id} href={`#${area.id}`}>
-                  {area.name}
-                </a>
-              ))}
-            </nav>
-            <div className="area-list">
-              {towns.map((area) => (
-                <article key={area.id} className="area-block" id={area.id}>
-                  <h3>{area.name}</h3>
-                  <MetricTiles metrics={area.metrics} priorLabel={priorLabel} />
-                  <SourceNote propertyLabel={propertyLabel} />
-                </article>
-              ))}
+            <AreaTable areas={areas} />
+            <AreaCards areas={areas} />
+            <SourceNote propertyLabel={propertyLabel} />
+          </div>
+        </section>
+      ) : null}
+
+      {selected && areas.length === 0 && groups.length > 0 ? (
+        <section className="section stats-section">
+          <div className="container">
+            <div className="section-head">
+              <h2>By area</h2>
+              <p>
+                The area breakdown is for single-family homes. Choose Single-family homes to see
+                Putnam County by area. Manufactured and mobile home figures above are countywide.
+              </p>
             </div>
           </div>
         </section>
       ) : null}
 
-      {!county && towns.length === 0 ? (
+      {!county && groups.length === 0 && areas.length === 0 ? (
         <section className="section stats-section">
           <div className="container">
             <p>Market statistics for this month are not posted yet.</p>

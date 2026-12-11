@@ -981,17 +981,8 @@ p {
   padding: 1.15rem 1.2rem 1.2rem;
 }
 
-@media (min-width: 700px) {
-  .stat-tile--price dd {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.35rem 1.15rem;
-  }
-
-  .stat-tile--price .stat-prior {
-    margin-top: 0;
-  }
+.stat-tile--price dd {
+  display: block;
 }
 
 .stat-tile dt,
@@ -1096,9 +1087,13 @@ p {
 
 .price-chart li {
   display: grid;
-  grid-template-columns: minmax(7.5rem, 10.5rem) 1fr auto;
+  grid-template-columns: minmax(11rem, 18rem) 1fr auto;
   gap: 0.65rem 0.85rem;
   align-items: center;
+}
+
+.price-chart__name {
+  line-height: 1.3;
 }
 
 .price-chart__name,
@@ -1285,5 +1280,130 @@ p {
 @media (max-width: 420px) {
   .stat-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+.type-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.type-column h3 {
+  margin: 0 0 0.85rem;
+  color: var(--navy);
+  font-size: 1.45rem;
+}
+
+.type-column .stat-grid {
+  grid-template-columns: 1fr 1fr;
+}
+
+.type-column .stat-tile--feature,
+.type-column .stat-tile:last-child {
+  grid-column: 1 / -1;
+}
+
+.area-table-wrap {
+  overflow-x: auto;
+}
+
+.area-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  font-size: 0.92rem;
+}
+
+.area-table th,
+.area-table td {
+  padding: 0.7rem 0.45rem;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+
+.area-table thead th {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.area-table tbody th {
+  text-align: left;
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--navy);
+  min-width: 12rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.area-block h3,
+.price-chart__name {
+  overflow-wrap: anywhere;
+}
+
+.area-code {
+  display: block;
+  margin-bottom: 0.1rem;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.stats-areas .area-list {
+  display: none;
+}
+
+.area-card-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem 0.85rem;
+  margin: 0;
+}
+
+.area-card-grid div {
+  min-width: 0;
+}
+
+.area-card-grid dt {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.area-card-grid dd {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--navy);
+}
+
+@media (max-width: 900px) {
+  .type-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 800px) {
+  .area-table-wrap {
+    display: none;
+  }
+
+  .stats-areas .area-list {
+    display: grid;
   }
 }
