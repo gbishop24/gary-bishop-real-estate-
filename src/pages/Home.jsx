@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Field } from "../components/Field.jsx";
 import { submitLeadForm } from "../lib/submitLeadForm.js";
 
@@ -11,6 +12,15 @@ const AREAS = [
 ];
 
 export default function Home() {
+  useEffect(() => {
+    if (window.location.hash !== "#home-value") return;
+    const node = document.getElementById("home-value");
+    if (!node) return;
+    requestAnimationFrame(() => {
+      node.scrollIntoView();
+    });
+  }, []);
+
   return (
     <>
       <section className="hero" aria-label="Gary Bishop, Putnam County REALTOR">

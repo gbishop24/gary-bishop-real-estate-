@@ -36,6 +36,13 @@ export default function Header() {
           >
             Buying a Home
           </NavLink>
+          <NavLink
+            to="/market-stats"
+            className={({ isActive }) => `nav-link${isActive ? " is-active" : ""}`}
+            onClick={() => setOpen(false)}
+          >
+            Market Stats
+          </NavLink>
         </nav>
       </div>
     </header>
