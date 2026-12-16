@@ -35,7 +35,7 @@ export default function Home() {
         </div>
         <div className="container">
           <div className="hero__content">
-            <div className="hero__eyebrow">Putnam County · Local REALTOR®</div>
+            <div className="hero__eyebrow">Putnam County · Local Real Estate Agent</div>
             <h1>Gary Bishop</h1>
             <p className="hero__lede">
               What’s your Putnam County home worth? Free, no-pressure estimates with honest
@@ -60,7 +60,7 @@ export default function Home() {
         <div className="container">
           <div className="section-head center">
             <h2>What’s Your Putnam County Home Worth?</h2>
-            <p>Get a free, no-pressure home value estimate from a local REALTOR®.</p>
+            <p>Get a free, no-pressure home value estimate from a REALTOR®.</p>
           </div>
 
           <div className="form-panel center-block">
