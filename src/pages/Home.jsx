@@ -60,7 +60,7 @@ export default function Home() {
         <div className="container">
           <div className="section-head center">
             <h2>What’s Your Putnam County Home Worth?</h2>
-            <p>Get a free, no-pressure home value estimate from a local REALTOR®.</p>
+            <p>Get a free, no-pressure home value estimate from a REALTOR®.</p>
           </div>
 
           <div className="form-panel center-block">
